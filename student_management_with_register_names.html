@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#173b70">
+<title>My Student Management</title>
+<style>
+:root{--navy:#173b70;--blue:#2864b4;--bg:#f3f6fb;--ink:#17243a;--muted:#6d7b90;--line:#e3e9f2;--green:#16845b;--red:#c34250}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#173b70,#2864b4);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#dce9ff;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 16px}
+nav button{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 3px;font-size:12px;color:var(--ink)}
+nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px #1d35570a}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#f2f6fc;padding:13px;border-radius:13px}.stat b{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #d8e0eb;border-radius:10px;padding:11px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+button{cursor:pointer}.primary,.secondary,.danger{border:0;border-radius:10px;padding:11px 14px;font-weight:650;font-size:14px}
+.primary{background:var(--blue);color:white}.secondary{background:#eaf1fb;color:var(--navy)}.danger{background:#fff0f0;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}.item-top{display:flex;justify-content:space-between;gap:8px;align-items:start}.muted{color:var(--muted);font-size:12px}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3fb;color:var(--navy);font-size:11px;font-weight:700}
+.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:20px 8px;font-size:13px}
+.smallbtn{padding:7px 9px;font-size:12px}.recordline{border-left:3px solid #8aaee0;padding-left:10px;margin:10px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+</style>
+</head>
+<body>
+<header><h1>My Student Management</h1><p>Organize your classes, students and classroom records.</p></header>
+<main>
+<nav>
+<button class="active" data-tab="dashboard">🏠<br>Home</button>
+<button data-tab="students">👨‍🎓<br>Students</button>
+<button data-tab="records">📝<br>Records</button>
+<button data-tab="backup">💾<br>Backup</button>
+</nav>
+<section id="dashboard">
+<div class="panel"><h2>Dashboard</h2><div class="grid">
+<div class="stat"><b id="classCount">4</b><span>Classes</span></div>
+<div class="stat"><b id="studentCount">0</b><span>Students</span></div>
+<div class="stat"><b id="recordCount">0</b><span>Records</span></div>
+<div class="stat"><b id="todayCount">0</b><span>Today's records</span></div>
+</div></div>
+<div class="panel"><h2>Your classes</h2><div id="classCards"></div></div>
+<div class="panel"><h2>Recent activity</h2><div id="recent"></div></div>
+</section>
+<section id="students" class="hidden">
+<div class="panel"><h2>Add a student</h2>
+<label>Class</label><select id="studentClass"></select>
+<label>Student name</label><input id="studentName" placeholder="Enter student's full name">
+<div class="actions"><button class="primary" id="addStudent">Add student</button></div>
+</div>
+<div class="panel"><h2>Student list</h2><input id="studentSearch" placeholder="Search student name..." style="margin-bottom:10px"><div id="studentList"></div></div>
+</section>
+<section id="records" class="hidden">
+<div class="panel"><h2>Add a student record</h2>
+<label>Class</label><select id="recordClass"></select>
+<label>Student</label><select id="recordStudent"><option value="">Choose a class first</option></select>
+<label>Record type</label><select id="recordType"><option>Homework</option><option>Exam</option><option>Quiz</option><option>Good behavior</option><option>Bad behavior</option></select>
+<div id="scoreWrap"><label>Mark / score (optional)</label><input id="recordScore" type="number" min="0" max="100" placeholder="e.g. 18"></div>
+<label>Details / notes</label><textarea id="recordNote" placeholder="Write details here..."></textarea>
+<div class="actions"><button class="primary" id="addRecord">Save record</button></div>
+<p class="muted">The date and day are added automatically when you save.</p>
+</div>
+<div class="panel"><h2>Record history</h2><label>Filter by class</label><select id="filterClass"><option value="all">All classes</option></select><div id="recordList"></div></div>
+</section>
+<section id="backup" class="hidden">
+<div class="panel"><h2>Offline data backup</h2><p class="muted">Your records are saved in this browser on this phone. Export a backup regularly so you can restore your data if browser storage is cleared or your phone changes.</p>
+<div class="actions"><button class="primary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+</div>
+<div class="panel"><h2>Storage information</h2><p id="storageInfo" class="muted"></p><button class="danger" id="clearBtn">Delete all app data</button></div>
+</section>
+<footer>Private offline app • Data stays on this device</footer>
+</main>
+<script>
+const KEY='studentManagement_v1';
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let data={students:[],records:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.students)&&Array.isArray(saved.records))data=saved}catch(e){}
+const $=id=>document.getElementById(id);
+const classes=['Class A','Class B','Class C','Class D'];
+
+// Names transcribed from the uploaded class registers.
+// Existing student records are kept; missing register names are added once.
+const registerStudents={
+  'Class A': ['ئاريا بشير محمد سليم', 'أمين دمر باز رشيد رسول', 'باز به\u200cزار إسماعيل حسين', 'داراقان أسلان محمود كريم', 'دانا لقمان عثمان حسين', 'داناييل أحمد إسماعيل صمد', 'رامسەر سالار حمد عثمان', 'ساسان بيستون حسين قادر', 'شكار به\u200cكه\u200c كار علي إسماعيل', 'مانگ محمد أكرم أحمد', 'محمد آرام إسماعيل صالح', 'محمد توانا أبو بكر إسماعيل', 'محمد حسن برويز محمد صديق', 'محمد ستار إسماعيل صالح', 'موبين فؤاد عبدالله'],
+  'Class B': ['تيفا جواد محمد ميكائيل', 'سيلين سه\u200cنگه\u200cر أحمد حسين', 'شهد زهير محسن الياس', 'فرح معين غازي محمد', 'لارا شوان فوزي زنگي', 'لارين أحمد مولود أحمد', 'لارين أوزال يوسف عباس', 'ليا هورمان عبدالله عبد الرحمن', 'ليانة صلاح الدين محمد بهاء الدين', 'ليا يوسف عمر محسن', 'مليان تاكا كوشاد عبد الرحمن', 'نور دلير عبدالله جميل', 'هەڤيف ديلان هوشيار عزالدين', 'هەني هاوري كفي فيض', 'وارين دارفان جادر محمو', 'روڤسا كاروان سوار ناهق', 'قياس رضا صالح شاهين', 'يارا كيلان جمال أحمد'],
+  'Class C': ['تافقين شيرزاد صباح نوزاد', 'تانيا روستم عبد الرحمن كريم', 'ئيلان محمد جوهر حسن', 'نيڤا سالار سليمان عبدالله', 'تيما ماهر حبيب خيزران', 'دارين مشتاق طالب حسين', 'دڵنار كزران محمود قرباني', 'دونين ديار رافع علي', 'دينا تاقا نجاة', 'ديهه بيستون محمد عبد الرحمن', 'راز جاوان حسين فيض الله', 'روژا نازار قاسم عبدالغفور', 'ساز ريباز مجيد أمين', 'سايه جباري إسماعيل قادر', 'سەوا بيستون رشيد خورشيد', 'سيلان شيخة عبدالله حسين', 'كەلا محمد نوزاد بيروت', 'لارينا بيستون حسام الدين عبيد', 'مريم هونر تحسين عيسى', 'يار أنور جوهر حسن'],
+  'Class D': []
+};
+function seedRegisterStudents(){
+  for(const [className,names] of Object.entries(registerStudents)){
+    for(const name of names){
+      const exists=data.students.some(s=>s.className===className && s.name===name);
+      if(!exists){
+        data.students.push({
+          id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),
+          name,className,created:dateInfo(),source:'register'
+        });
+      }
+    }
+  }
+  localStorage.setItem(KEY,JSON.stringify(data));
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fillClasses(){['studentClass','recordClass'].forEach(id=>$(id).innerHTML=classes.map(c=>`<option>${c}</option>`).join(''));$('filterClass').innerHTML='<option value="all">All classes</option>'+classes.map(c=>`<option>${c}</option>`).join('')}
+function studentOptions(){const cls=$('recordClass').value;const list=data.students.filter(s=>s.className===cls);$('recordStudent').innerHTML=list.length?list.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join(''):'<option value="">No students in this class yet</option>'}
+function dateInfo(){const d=new Date();return {date:d.toLocaleDateString(),day:days[d.getDay()],iso:d.toISOString()}}
+function addStudent(){const name=$('studentName').value.trim();if(!name){alert('Please enter a student name.');return}data.students.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,className:$('studentClass').value,created:dateInfo()});$('studentName').value='';save()}
+function addRecord(){const sid=$('recordStudent').value;if(!sid){alert('Please add a student to this class first.');return}const student=data.students.find(s=>s.id===sid);const type=$('recordType').value;data.records.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),studentId:sid,studentName:student.name,className:student.className,type,score:$('recordScore').value,note:$('recordNote').value.trim(),when:dateInfo()});$('recordScore').value='';$('recordNote').value='';save();alert('Record saved successfully!')}
+function delStudent(id){if(!confirm('Delete this student and all of their records?'))return;data.students=data.students.filter(s=>s.id!==id);data.records=data.records.filter(r=>r.studentId!==id);save()}
+function delRecord(id){if(!confirm('Delete this record?'))return;data.records=data.records.filter(r=>r.id!==id);save()}
+function render(){
+$('classCount').textContent=4;$('studentCount').textContent=data.students.length;$('recordCount').textContent=data.records.length;
+const today=new Date().toLocaleDateString();$('todayCount').textContent=data.records.filter(r=>r.when.date===today).length;
+$('classCards').innerHTML=classes.map(c=>`<div class="item item-top"><div><b>${c}</b><div class="muted">${data.students.filter(s=>s.className===c).length} students</div></div><span class="tag">${data.records.filter(r=>r.className===c).length} records</span></div>`).join('');
+$('recent').innerHTML=data.records.slice(0,5).map(recordHTML).join('')||'<div class="empty">No activity yet. Add your first student record.</div>';
+const q=$('studentSearch').value.toLowerCase();const ss=data.students.filter(s=>s.name.toLowerCase().includes(q));
+$('studentList').innerHTML=ss.map(s=>`<div class="item"><div class="item-top"><div><b>${esc(s.name)}</b><div class="muted">${s.className} • Added ${s.created.date}</div></div><button class="danger smallbtn" onclick="delStudent('${s.id}')">Delete</button></div><div class="muted" style="margin-top:7px">${data.records.filter(r=>r.studentId===s.id).length} records</div></div>`).join('')||'<div class="empty">No students found. Add your first student above.</div>';
+const f=$('filterClass').value;$('recordList').innerHTML=data.records.filter(r=>f==='all'||r.className===f).map(r=>recordHTML(r,true)).join('')||'<div class="empty">No records to show.</div>';
+$('storageInfo').textContent=`Saved locally on this device: ${data.students.length} students and ${data.records.length} records.`;
+}
+function recordHTML(r,withDelete=false){return `<div class="item"><div class="item-top"><div><b>${esc(r.studentName)}</b><div class="muted">${esc(r.className)} • ${esc(r.type)}</div></div><span class="tag">${esc(r.when.day)}</span></div>${r.score!==''?`<div class="recordline">Score: <b>${esc(r.score)}</b></div>`:''}${r.note?`<p style="margin:8px 0">${esc(r.note)}</p>`:''}<div class="muted">${esc(r.when.date)}</div>${withDelete?`<div class="actions"><button class="danger smallbtn" onclick="delRecord('${r.id}')">Delete record</button></div>`:''}</div>`}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['dashboard','students','records','backup'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab));render()}));
+$('addStudent').onclick=addStudent;$('addRecord').onclick=addRecord;$('recordClass').onchange=studentOptions;$('studentSearch').oninput=render;$('filterClass').onchange=render;
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='student-management-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const x=JSON.parse(await file.text());if(!Array.isArray(x.students)||!Array.isArray(x.records))throw Error();if(confirm('Replace current app data with this backup?')){data=x;save();alert('Backup restored.')}}catch(err){alert('This backup file is not valid.')}e.target.value=''};
+$('clearBtn').onclick=()=>{if(confirm('Permanently delete all students and records from this device? Export a backup first if needed.')){data={students:[],records:[]};save()}};
+seedRegisterStudents();fillClasses();studentOptions();render();
+</script>
+</body></html>
